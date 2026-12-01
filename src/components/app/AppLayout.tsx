@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { BellRing, Building2, CreditCard, Check, ChevronsUpDown, Gauge, LayoutDashboard, LineChart, LogOut, MoreHorizontal, PiggyBank, Plus, ReceiptText, Settings, Shield, ShieldOff, User, Users, Wallet, X } from 'lucide-react'
+import { BellRing, Briefcase, Building2, CreditCard, Check, ChevronsUpDown, Gauge, LayoutDashboard, LineChart, LogOut, MoreHorizontal, PiggyBank, Plus, ReceiptText, Settings, Shield, ShieldOff, User, Users, Wallet, X } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../lib/auth'
@@ -218,6 +218,7 @@ export function AppLayout() {
     { to: '/app/transactions', label: 'Transactions', icon: ReceiptText, show: can('transactions.view'), also: ['/app/income', '/app/expenses', '/app/categories'] },
     { to: '/app/accounts', label: 'Accounts', icon: Wallet, show: can('transactions.view') },
     { to: '/app/savings', label: 'Savings', icon: PiggyBank, show: can('transactions.view') },
+    { to: '/app/jobs', label: 'Jobs', icon: Briefcase, show: can('jobs.view') },
     { to: '/app/cards', label: 'Cards', icon: CreditCard, show: can('cards.view') },
     { to: '/app/reminders', label: 'Reminders', icon: BellRing, show: can('reminders.view'), badge: true },
     { to: '/app/investments', label: 'Investments', icon: LineChart, show: can('investments.view') },
