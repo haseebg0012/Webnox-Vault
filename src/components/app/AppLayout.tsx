@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Building2, Check, ChevronsUpDown, LayoutDashboard, LogOut, Plus, Settings, Shield, ShieldOff, User, Users } from 'lucide-react'
+import { Building2, Check, ChevronsUpDown, Gauge, LayoutDashboard, LineChart, LogOut, MoreHorizontal, PiggyBank, Plus, ReceiptText, Settings, Shield, ShieldOff, User, Users, Wallet, X } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../lib/auth'
 import { ROLE_LABELS } from '../../lib/types'
 import { useWorkspace } from '../../lib/workspace'
@@ -159,6 +159,8 @@ function UserMenu() {
 export function AppLayout() {
   const { loading, error, current, can, memberships } = useWorkspace()
   const { signOut } = useAuth()
+  const { pathname } = useLocation()
+  const [moreOpen, setMoreOpen] = useState(false)
 
   if (loading) {
     return (
@@ -203,10 +205,17 @@ export function AppLayout() {
 
   const nav = [
     { to: '/app/dashboard', label: 'Dashboard', icon: LayoutDashboard, show: true },
+    { to: '/app/transactions', label: 'Transactions', icon: ReceiptText, show: can('transactions.view'), also: ['/app/income', '/app/expenses', '/app/categories'] },
+    { to: '/app/accounts', label: 'Accounts', icon: Wallet, show: can('transactions.view') },
+    { to: '/app/savings', label: 'Savings', icon: PiggyBank, show: can('transactions.view') },
+    { to: '/app/investments', label: 'Investments', icon: LineChart, show: can('investments.view') },
+    { to: '/app/budgets', label: 'Budgets', icon: Gauge, show: can('reports.view') || can('budgets.manage') },
     { to: '/app/members', label: 'Members', icon: Users, show: can('members.view') },
     { to: '/app/settings', label: 'Settings', icon: Settings, show: can('settings.manage') },
     { to: '/app/profile', label: 'Profile', icon: User, show: true },
   ].filter((n) => n.show)
+  const primary = nav.slice(0, 4)
+  const more = nav.slice(4)
 
   return (
     <div className="min-h-screen bg-surface-2">
@@ -219,14 +228,14 @@ export function AppLayout() {
         <div className="px-4">
           <WorkspaceSwitcher />
         </div>
-        <nav className="mt-6 flex-1 space-y-1 px-3">
+        <nav className="mt-6 flex-1 space-y-1 overflow-y-auto px-3">
           {nav.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               className={({ isActive }) =>
                 `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
-                  isActive ? 'bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-300' : 'text-muted hover:bg-surface-2 hover:text-ink'
+                  isActive || item.also?.includes(pathname) ? 'bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-300' : 'text-muted hover:bg-surface-2 hover:text-ink'
                 }`
               }
             >
@@ -262,19 +271,57 @@ export function AppLayout() {
       </div>
 
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
-        <div className="grid" style={{ gridTemplateColumns: `repeat(${nav.length}, minmax(0, 1fr))` }}>
-          {nav.map((item) => (
+        <div className="grid" style={{ gridTemplateColumns: `repeat(${primary.length + (more.length ? 1 : 0)}, minmax(0, 1fr))` }}>
+          {primary.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
-              className={({ isActive }) => `flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${isActive ? 'text-brand-600 dark:text-brand-400' : 'text-muted'}`}
+              className={({ isActive }) =>
+                `flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${isActive || item.also?.includes(pathname) ? 'text-brand-600 dark:text-brand-400' : 'text-muted'}`
+              }
             >
               <item.icon className="h-5 w-5" />
               {item.label}
             </NavLink>
           ))}
+          {more.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setMoreOpen(true)}
+              className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${more.some((m) => m.to === pathname) ? 'text-brand-600 dark:text-brand-400' : 'text-muted'}`}
+            >
+              <MoreHorizontal className="h-5 w-5" />
+              More
+            </button>
+          )}
         </div>
       </nav>
+
+      {moreOpen && (
+        <div className="fixed inset-0 z-50 bg-black/40 lg:hidden" onClick={() => setMoreOpen(false)}>
+          <div className="absolute inset-x-0 bottom-0 rounded-t-3xl border-t border-line bg-surface p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]" onClick={(e) => e.stopPropagation()}>
+            <div className="mb-3 flex items-center justify-between px-2">
+              <p className="font-semibold text-ink">More</p>
+              <button type="button" onClick={() => setMoreOpen(false)} aria-label="Close" className="grid h-9 w-9 place-items-center rounded-lg text-muted">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {more.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => setMoreOpen(false)}
+                  className={({ isActive }) => `flex flex-col items-center gap-2 rounded-2xl border p-4 text-xs font-medium ${isActive ? 'border-brand-300 bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-300' : 'border-line text-ink'}`}
+                >
+                  <item.icon className="h-5 w-5" />
+                  {item.label}
+                </NavLink>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

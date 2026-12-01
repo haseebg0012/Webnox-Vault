@@ -1,10 +1,12 @@
 import { History, ImagePlus } from 'lucide-react'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { ExchangeRates } from '../../components/finance/ExchangeRates'
 import { Button } from '../../components/ui/Button'
 import { Card, PageTitle, SelectField, TextAreaField } from '../../components/ui/kit'
 import { Field, Notice } from '../auth/AuthShell'
 import { supabase } from '../../lib/supabase'
-import { CURRENCIES, formatDate } from '../../lib/types'
+import { formatDate } from '../../lib/types'
+import { CURRENCY_CODES, CURRENCY_META } from '../../lib/money'
 import { useWorkspace } from '../../lib/workspace'
 
 type AuditRow = { id: number; action: string; created_at: string; actor: { full_name: string | null; email: string } | null }
@@ -127,9 +129,9 @@ export default function WorkspaceSettings() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <SelectField label="Base currency" value={form.base_currency} onChange={set('base_currency')}>
-                {CURRENCIES.map((c) => (
-                  <option key={c.code} value={c.code}>
-                    {c.code} · {c.name}
+                {CURRENCY_CODES.map((c) => (
+                  <option key={c} value={c}>
+                    {c} · {CURRENCY_META[c].name}
                   </option>
                 ))}
               </SelectField>
@@ -180,6 +182,8 @@ export default function WorkspaceSettings() {
           )}
         </Card>
       </div>
+
+      <ExchangeRates workspaceId={ws.id} baseCurrency={ws.base_currency} />
     </div>
   )
 }

@@ -5,7 +5,13 @@ import { PublicLayout } from './components/layout/PublicLayout'
 import { MasterLayout } from './components/master/MasterLayout'
 import { RequireAuth } from './lib/auth'
 import { WorkspaceProvider } from './lib/workspace'
+import Accounts from './pages/app/Accounts'
+import Budgets from './pages/app/Budgets'
+import Categories from './pages/app/Categories'
 import Dashboard from './pages/app/Dashboard'
+import Investments from './pages/app/Investments'
+import Savings from './pages/app/Savings'
+import Transactions from './pages/app/Transactions'
 import Members from './pages/app/Members'
 import Profile from './pages/app/Profile'
 import WorkspaceSettings from './pages/app/WorkspaceSettings'
@@ -60,6 +66,14 @@ export default function App() {
         <Route path="app" element={<AppLayout />}>
           <Route index element={<Navigate to="dashboard" replace />} />
           <Route path="dashboard" element={<Dashboard />} />
+          <Route path="transactions" element={<RequirePermission permission="transactions.view"><Transactions key="all" mode="all" /></RequirePermission>} />
+          <Route path="income" element={<RequirePermission permission="transactions.view"><Transactions key="income" mode="income" /></RequirePermission>} />
+          <Route path="expenses" element={<RequirePermission permission="transactions.view"><Transactions key="expense" mode="expense" /></RequirePermission>} />
+          <Route path="categories" element={<RequirePermission permission="categories.manage"><Categories /></RequirePermission>} />
+          <Route path="accounts" element={<RequirePermission permission="transactions.view"><Accounts /></RequirePermission>} />
+          <Route path="savings" element={<RequirePermission permission="transactions.view"><Savings /></RequirePermission>} />
+          <Route path="investments" element={<RequirePermission permission="investments.view"><Investments /></RequirePermission>} />
+          <Route path="budgets" element={<RequirePermission permission="reports.view"><Budgets /></RequirePermission>} />
           <Route
             path="members"
             element={
