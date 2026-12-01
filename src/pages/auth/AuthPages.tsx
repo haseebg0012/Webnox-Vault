@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'r
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Button } from '../../components/ui/Button'
 import { Captcha, captchaEnabled, type CaptchaHandle } from '../../components/ui/Captcha'
+import { useAuth } from '../../lib/auth'
 import { isSupabaseConfigured, supabase } from '../../lib/supabase'
 import { AuthShell, Field, Notice, PasswordStrength, passwordIssues } from './AuthShell'
 
@@ -40,6 +41,13 @@ export function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const from = (location.state as { from?: string } | null)?.from ?? '/app'
+  const { session } = useAuth()
+
+  // Go into the app as soon as the app itself knows about the session.
+  // This also sends already signed in visitors straight to the app.
+  useEffect(() => {
+    if (session) navigate(from, { replace: true })
+  }, [session, from, navigate])
   const captcha = useRef<CaptchaHandle>(null)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -75,7 +83,7 @@ export function LoginPage() {
       case 'ok': {
         const { error: sessionError } = await supabase.auth.setSession(data.session)
         if (sessionError) return setError('Could not start your session. Please try again.')
-        navigate(from, { replace: true })
+        // Navigation happens in the effect above once the auth context has the session.
         return
       }
       case 'invalid':
