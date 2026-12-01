@@ -11,6 +11,8 @@ import Categories from './pages/app/Categories'
 import Dashboard from './pages/app/Dashboard'
 import Investments from './pages/app/Investments'
 import Savings from './pages/app/Savings'
+import Cards from './pages/app/Cards'
+import Reminders from './pages/app/Reminders'
 import Transactions from './pages/app/Transactions'
 import Members from './pages/app/Members'
 import Profile from './pages/app/Profile'
@@ -72,6 +74,8 @@ export default function App() {
           <Route path="categories" element={<RequirePermission permission="categories.manage"><Categories /></RequirePermission>} />
           <Route path="accounts" element={<RequirePermission permission="transactions.view"><Accounts /></RequirePermission>} />
           <Route path="savings" element={<RequirePermission permission="transactions.view"><Savings /></RequirePermission>} />
+          <Route path="cards" element={<RequirePermission permission="cards.view"><Cards /></RequirePermission>} />
+          <Route path="reminders" element={<RequirePermission permission="reminders.view"><Reminders /></RequirePermission>} />
           <Route path="investments" element={<RequirePermission permission="investments.view"><Investments /></RequirePermission>} />
           <Route path="budgets" element={<RequirePermission permission="reports.view"><Budgets /></RequirePermission>} />
           <Route

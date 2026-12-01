@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { TransactionForm } from '../../components/finance/TransactionForm'
 import { Button } from '../../components/ui/Button'
 import { Card, EmptyState, LoadingBlock } from '../../components/ui/kit'
+import { DueReminders } from '../../components/app/DueReminders'
 import { useWorkspaceLists, type Transaction } from '../../lib/finance'
 import { CURRENCY_META, formatMoney, monthRange } from '../../lib/money'
 import { supabase } from '../../lib/supabase'
@@ -75,6 +76,8 @@ export default function Dashboard() {
           </Button>
         )}
       </div>
+
+      <DueReminders />
 
       {!canView ? (
         <EmptyState icon={<Wallet className="h-5 w-5" />} title="No access to financial data" text="Ask the workspace owner to give your role permission to view transactions." />

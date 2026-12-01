@@ -1,8 +1,9 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Building2, Check, ChevronsUpDown, Gauge, LayoutDashboard, LineChart, LogOut, MoreHorizontal, PiggyBank, Plus, ReceiptText, Settings, Shield, ShieldOff, User, Users, Wallet, X } from 'lucide-react'
+import { BellRing, Building2, CreditCard, Check, ChevronsUpDown, Gauge, LayoutDashboard, LineChart, LogOut, MoreHorizontal, PiggyBank, Plus, ReceiptText, Settings, Shield, ShieldOff, User, Users, Wallet, X } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../lib/auth'
+import { needsAttention, useReminders } from '../../lib/reminders'
 import { ROLE_LABELS } from '../../lib/types'
 import { useWorkspace } from '../../lib/workspace'
 import { Logo, LogoMark } from '../brand/Logo'
@@ -156,6 +157,15 @@ function UserMenu() {
   )
 }
 
+/** Small count of payments that need attention, shown next to the Reminders link. */
+function ReminderBadge() {
+  const { current, can } = useWorkspace()
+  const { reminders } = useReminders(current!.workspace.id, can('reminders.view'))
+  const count = needsAttention(reminders).length
+  if (count === 0) return null
+  return <span className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-danger-500 px-1.5 text-[11px] font-bold text-white">{count}</span>
+}
+
 export function AppLayout() {
   const { loading, error, current, can, memberships } = useWorkspace()
   const { signOut } = useAuth()
@@ -208,6 +218,8 @@ export function AppLayout() {
     { to: '/app/transactions', label: 'Transactions', icon: ReceiptText, show: can('transactions.view'), also: ['/app/income', '/app/expenses', '/app/categories'] },
     { to: '/app/accounts', label: 'Accounts', icon: Wallet, show: can('transactions.view') },
     { to: '/app/savings', label: 'Savings', icon: PiggyBank, show: can('transactions.view') },
+    { to: '/app/cards', label: 'Cards', icon: CreditCard, show: can('cards.view') },
+    { to: '/app/reminders', label: 'Reminders', icon: BellRing, show: can('reminders.view'), badge: true },
     { to: '/app/investments', label: 'Investments', icon: LineChart, show: can('investments.view') },
     { to: '/app/budgets', label: 'Budgets', icon: Gauge, show: can('reports.view') || can('budgets.manage') },
     { to: '/app/members', label: 'Members', icon: Users, show: can('members.view') },
@@ -240,6 +252,7 @@ export function AppLayout() {
               }
             >
               <item.icon className="h-[18px] w-[18px]" /> {item.label}
+              {item.badge && <ReminderBadge />}
             </NavLink>
           ))}
         </nav>
@@ -315,7 +328,10 @@ export function AppLayout() {
                   className={({ isActive }) => `flex flex-col items-center gap-2 rounded-2xl border p-4 text-xs font-medium ${isActive ? 'border-brand-300 bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-300' : 'border-line text-ink'}`}
                 >
                   <item.icon className="h-5 w-5" />
-                  {item.label}
+                  <span className="flex items-center gap-1.5">
+                    {item.label}
+                    {item.badge && <ReminderBadge />}
+                  </span>
                 </NavLink>
               ))}
             </div>
